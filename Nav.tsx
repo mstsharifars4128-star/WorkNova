@@ -1,0 +1,6 @@
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+export default async function Nav() {
+ const supabase=await createClient(); const {data:{user}}=await supabase.auth.getUser(); const {data:profile}=user ? await supabase.from("profiles").select("role").eq("id",user.id).maybeSingle() : {data:null};
+ return <header className="nav"><div className="wrap" style={{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between"}}><Link className="brand" href="/">Work<span>Nova</span></Link><nav className="navlinks"><Link href="/jobs">Find work</Link><Link className="optional" href="/freelancers">Freelancers</Link><Link className="optional" href="/post-job">Post a job</Link>{user?<><Link href="/dashboard">Dashboard</Link><Link href="/messages">Messages</Link><Link className="optional" href="/contracts">Contracts</Link>{profile?.role === "freelancer" && <Link className="optional" href="/profile">My profile</Link>}{profile?.role === "admin" && <Link href="/admin">Admin</Link>}<Link className="optional" href="/wallet">Wallet</Link><form action="/auth/signout" method="post"><button className="btn secondary">Sign out</button></form></>:<><Link href="/login">Log in</Link><Link className="btn" href="/signup">Join WorkNova</Link></>}</nav></div></header>;
+}
